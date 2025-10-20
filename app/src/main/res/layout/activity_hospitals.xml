@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp"
+    android:background="#f5f5f5">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="🏥 QUẢN LÝ BỆNH VIỆN"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:textColor="#2196F3"
+            android:layout_marginBottom="20dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="20dp">
+
+            <Button
+                android:id="@+id/btn_add"
+                android:layout_width="0dp"
+                android:layout_height="50dp"
+                android:layout_weight="1"
+                android:text="➕ THÊM"
+                android:textSize="14sp"
+                android:backgroundTint="#4CAF50"
+                android:layout_marginEnd="5dp" />
+
+            <Button
+                android:id="@+id/btn_delete"
+                android:layout_width="0dp"
+                android:layout_height="50dp"
+                android:layout_weight="1"
+                android:text="🗑️ XÓA"
+                android:textSize="14sp"
+                android:backgroundTint="#F44336"
+                android:layout_marginStart="5dp" />
+
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btn_edit"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:text="✏️ SỬA"
+            android:textSize="16sp"
+            android:backgroundTint="#FF9800"
+            android:layout_marginBottom="20dp" />
+
+        <ListView
+            android:id="@+id/lv_hospitals"
+            android:layout_width="match_parent"
+            android:layout_height="400dp"
+            android:background="@drawable/listview_border" />
+
+        <Button
+            android:id="@+id/btn_back_to_home"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:text="🏠 TRỞ VỀ"
+            android:textSize="16sp"
+            android:backgroundTint="#2196F3"
+            android:layout_marginTop="20dp" />
+
+    </LinearLayout>
+
+</ScrollView>

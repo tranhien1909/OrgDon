@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="#f5f5f5">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="🏥 HỆ THỐNG QUẢN LÝ HIẾN TẠNG GIẢ"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:textColor="#1976D2"
+        android:layout_marginBottom="30dp" />
+
+    <TextView
+        android:id="@+id/tv_welcome"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Chào Admin!"
+        android:textSize="18sp"
+        android:gravity="center"
+        android:layout_marginBottom="20dp" />
+
+    <Button
+        android:id="@+id/recyclerviewbtn"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:text="👥 DANH SÁCH NGƯỜI HIẾN"
+        android:textSize="16sp"
+        android:layout_marginBottom="10dp"
+        android:backgroundTint="#4CAF50" />
+
+    <Button
+        android:id="@+id/groupList"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:text="🩸 NHÓM MÁU"
+        android:textSize="16sp"
+        android:layout_marginBottom="10dp"
+        android:backgroundTint="#FF9800" />
+
+    <Button
+        android:id="@+id/frequency"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:text="🫀 CƠ QUAN"
+        android:textSize="16sp"
+        android:layout_marginBottom="10dp"
+        android:backgroundTint="#9C27B0" />
+
+    <Button
+        android:id="@+id/place"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:text="🏥 BỆNH VIỆN"
+        android:textSize="16sp"
+        android:layout_marginBottom="20dp"
+        android:backgroundTint="#2196F3" />
+
+    <Button
+        android:id="@+id/btn_logout"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:text="🚪 ĐĂNG XUẤT"
+        android:textSize="16sp"
+        android:backgroundTint="#F44336" />
+
+</LinearLayout>

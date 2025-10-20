@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "588289654549",
+    "project_id": "organdonorconnect-72f0d",
+    "storage_bucket": "organdonorconnect-72f0d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:588289654549:android:5f15e98e788c3424d3331c",
+        "android_client_info": {
+          "package_name": "com.example.orgdon"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBK7glMVxDfP1Sg2Vp8RsItfQsKSPm28Ko"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
