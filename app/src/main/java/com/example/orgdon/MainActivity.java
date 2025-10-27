@@ -11,16 +11,18 @@ import com.google.firebase.auth.FirebaseAuth;
 
 public class MainActivity extends Activity {
     private static final String PREFS_NAME = "OrgDonPrefs";
-    private SharedPreferences prefs; // Khai báo làm field
+    private SharedPreferences prefs;
+    private boolean isAdmin;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE); // Khởi tạo trong onCreate
+        prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         boolean isLoggedIn = prefs.getBoolean("isLoggedIn", false);
         String role = prefs.getString("role", "");
+        isAdmin = prefs.getBoolean("isAdmin", false); // Đọc isAdmin từ SharedPreferences
 
         if (!isLoggedIn) {
             startActivity(new Intent(this, LoginActivity.class));
@@ -29,9 +31,9 @@ public class MainActivity extends Activity {
         }
 
         TextView tvWelcome = findViewById(R.id.tv_welcome);
-        tvWelcome.setText("Chào " + getRoleName(role) + "!");
+        tvWelcome.setText("Chào " + getRoleName(role) + "! (Admin: " + isAdmin + ")"); // Debug isAdmin
 
-        setupButtonsByRole(role);
+        setupButtonsByRole(role, isAdmin);
     }
 
     private String getRoleName(String role) {
@@ -43,14 +45,14 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void setupButtonsByRole(String role) {
+    private void setupButtonsByRole(String role, boolean isAdmin) {
         Button btnOrganDonors = findViewById(R.id.recyclerviewbtn);
         Button btnBloodGroup = findViewById(R.id.groupList);
         Button btnOrgans = findViewById(R.id.frequency);
         Button btnHospitals = findViewById(R.id.place);
         Button btnLogout = findViewById(R.id.btn_logout);
 
-        if ("donor".equals(role)) {
+        if ("donor".equals(role) || (!isAdmin && !"hospital".equals(role))) {
             btnBloodGroup.setVisibility(View.VISIBLE);
             btnOrganDonors.setVisibility(View.GONE);
             btnOrgans.setVisibility(View.GONE);
@@ -60,7 +62,7 @@ public class MainActivity extends Activity {
             btnBloodGroup.setVisibility(View.GONE);
             btnOrgans.setVisibility(View.VISIBLE);
             btnHospitals.setVisibility(View.GONE);
-        } else { // coordinator
+        } else { // coordinator (admin)
             btnOrganDonors.setVisibility(View.VISIBLE);
             btnBloodGroup.setVisibility(View.VISIBLE);
             btnOrgans.setVisibility(View.VISIBLE);
@@ -69,9 +71,30 @@ public class MainActivity extends Activity {
 
         btnLogout.setOnClickListener(v -> {
             FirebaseAuth.getInstance().signOut();
-            prefs.edit().clear().apply(); // Sử dụng field prefs
+            prefs.edit().clear().apply();
             startActivity(new Intent(this, LoginActivity.class));
             finish();
+        });
+
+        btnBloodGroup.setOnClickListener(v -> {
+            Intent intent = new Intent(this, BloodGroupActivity.class);
+            intent.putExtra("isAdmin", isAdmin);
+            startActivity(intent);
+        });
+        btnOrgans.setOnClickListener(v -> {
+            Intent intent = new Intent(this, OrgansActivity.class);
+            intent.putExtra("isAdmin", isAdmin);
+            startActivity(intent);
+        });
+        btnHospitals.setOnClickListener(v -> {
+            Intent intent = new Intent(this, HospitalsActivity.class);
+            intent.putExtra("isAdmin", isAdmin);
+            startActivity(intent);
+        });
+        btnOrganDonors.setOnClickListener(v -> {
+            Intent intent = new Intent(this, RegisterActivity.class);
+            intent.putExtra("isAdmin", isAdmin);
+            startActivity(intent);
         });
     }
 }

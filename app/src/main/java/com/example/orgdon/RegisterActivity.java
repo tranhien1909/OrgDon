@@ -2,7 +2,6 @@ package com.example.orgdon;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.database.Cursor;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
@@ -14,16 +13,20 @@ import android.text.InputType;
 import android.widget.LinearLayout;
 import androidx.appcompat.app.AlertDialog;
 
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.QueryDocumentSnapshot;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 public class RegisterActivity extends Activity {
     private EditText etOrgan, etBloodType, etAge, etAddress, etPhone;
     private Button btnRegister, btnDelete, btnEdit, btnBackToHome;
     private ListView lvDonors;
-    private DatabaseHelper dbHelper;
+    private FirebaseFirestore db;
     private boolean isAdmin;
     private ArrayList<String> donorStrings;
-    private ArrayList<Integer> donorIds;
+    private ArrayList<String> donorIds; // Sử dụng String cho document ID của Firestore
     private ArrayAdapter<String> adapter;
     private int selectedPosition = -1;
 
@@ -44,11 +47,15 @@ public class RegisterActivity extends Activity {
         btnDelete = findViewById(R.id.btn_delete);
         btnEdit = findViewById(R.id.btn_edit);
         btnBackToHome = findViewById(R.id.btn_back_to_home);
-        dbHelper = new DatabaseHelper(this);
+        db = FirebaseFirestore.getInstance();
 
-        if (!isAdmin) {
+        if (!isAdmin && !"hospital".equals(getSharedPreferences("OrgDonPrefs", MODE_PRIVATE).getString("role", ""))) {
+            btnRegister.setVisibility(View.GONE);
             btnDelete.setVisibility(View.GONE);
             btnEdit.setVisibility(View.GONE);
+        } else {
+            btnDelete.setVisibility(View.VISIBLE);
+            btnEdit.setVisibility(View.VISIBLE);
         }
 
         donorStrings = new ArrayList<>();
@@ -70,9 +77,13 @@ public class RegisterActivity extends Activity {
                     .setMessage("Xóa người hiến này?")
                     .setPositiveButton("Xóa", (dialog, which) -> {
                         if (selectedPosition != -1 && !donorIds.isEmpty()) {
-                            dbHelper.deleteDonor(donorIds.get(selectedPosition));
-                            refreshDonorList();
-                            Toast.makeText(this, "Đã xóa", Toast.LENGTH_SHORT).show();
+                            db.collection("donors").document(donorIds.get(selectedPosition))
+                                    .delete()
+                                    .addOnSuccessListener(aVoid -> {
+                                        refreshDonorList();
+                                        Toast.makeText(this, "Đã xóa", Toast.LENGTH_SHORT).show();
+                                    })
+                                    .addOnFailureListener(e -> Toast.makeText(this, "Lỗi: " + e.getMessage(), Toast.LENGTH_SHORT).show());
                         }
                     })
                     .setNegativeButton("Hủy", null)
@@ -106,11 +117,21 @@ public class RegisterActivity extends Activity {
 
         try {
             int age = Integer.parseInt(ageStr);
-            if (dbHelper.addDonor(organ, bloodType, age, address, phone)) {
-                Toast.makeText(this, "Đăng ký thành công", Toast.LENGTH_SHORT).show();
-                clearFields();
-                refreshDonorList();
-            }
+            Map<String, Object> donor = new HashMap<>();
+            donor.put("organ_preference", organ);
+            donor.put("blood_type", bloodType);
+            donor.put("age", age);
+            donor.put("address", address);
+            donor.put("phone", phone);
+
+            db.collection("donors")
+                    .add(donor)
+                    .addOnSuccessListener(documentReference -> {
+                        Toast.makeText(this, "Đăng ký thành công", Toast.LENGTH_SHORT).show();
+                        clearFields();
+                        refreshDonorList();
+                    })
+                    .addOnFailureListener(e -> Toast.makeText(this, "Lỗi: " + e.getMessage(), Toast.LENGTH_SHORT).show());
         } catch (NumberFormatException e) {
             Toast.makeText(this, "Tuổi phải là số", Toast.LENGTH_SHORT).show();
         }
@@ -119,28 +140,21 @@ public class RegisterActivity extends Activity {
     private void refreshDonorList() {
         donorStrings.clear();
         donorIds.clear();
-        Cursor cursor = dbHelper.getAllDonors();
-        int idIndex = cursor.getColumnIndex("id");
-        int organIndex = cursor.getColumnIndex("organ_preference");
-        int bloodIndex = cursor.getColumnIndex("blood_type");
-        int ageIndex = cursor.getColumnIndex("age");
-        int addressIndex = cursor.getColumnIndex("address");
-        int phoneIndex = cursor.getColumnIndex("phone");
-        if (idIndex != -1 && organIndex != -1 && bloodIndex != -1 && ageIndex != -1 && addressIndex != -1 && phoneIndex != -1) {
-            while (cursor.moveToNext()) {
-                int id = cursor.getInt(idIndex);
-                String organ = cursor.getString(organIndex);
-                String blood = cursor.getString(bloodIndex);
-                int age = cursor.getInt(ageIndex);
-                String addr = cursor.getString(addressIndex);
-                String phone = cursor.getString(phoneIndex);
-                donorStrings.add(organ + " | " + blood + " | " + age + " | " + addr + " | " + phone);
-                donorIds.add(id);
-            }
-        }
-        cursor.close();
-        adapter.notifyDataSetChanged();
-        selectedPosition = -1;
+        db.collection("donors").get()
+                .addOnSuccessListener(querySnapshot -> {
+                    for (QueryDocumentSnapshot document : querySnapshot) {
+                        String organ = document.getString("organ_preference");
+                        String blood = document.getString("blood_type");
+                        int age = document.getLong("age").intValue();
+                        String addr = document.getString("address");
+                        String phone = document.getString("phone");
+                        donorStrings.add(organ + " | " + blood + " | " + age + " | " + addr + " | " + phone);
+                        donorIds.add(document.getId());
+                    }
+                    adapter.notifyDataSetChanged();
+                    selectedPosition = -1;
+                })
+                .addOnFailureListener(e -> Toast.makeText(this, "Lỗi tải danh sách: " + e.getMessage(), Toast.LENGTH_SHORT).show());
     }
 
     private void showEditDialog() {
@@ -172,15 +186,21 @@ public class RegisterActivity extends Activity {
                 .setView(layout)
                 .setPositiveButton("Cập nhật", (dialog, which) -> {
                     try {
-                        int id = donorIds.get(selectedPosition);
-                        dbHelper.updateDonor(id,
-                                etOrganEdit.getText().toString().trim(),
-                                etBloodEdit.getText().toString().trim(),
-                                Integer.parseInt(etAgeEdit.getText().toString().trim()),
-                                etAddrEdit.getText().toString().trim(),
-                                etPhoneEdit.getText().toString().trim());
-                        refreshDonorList();
-                        Toast.makeText(this, "Đã cập nhật", Toast.LENGTH_SHORT).show();
+                        String id = donorIds.get(selectedPosition);
+                        Map<String, Object> updatedDonor = new HashMap<>();
+                        updatedDonor.put("organ_preference", etOrganEdit.getText().toString().trim());
+                        updatedDonor.put("blood_type", etBloodEdit.getText().toString().trim());
+                        updatedDonor.put("age", Integer.parseInt(etAgeEdit.getText().toString().trim()));
+                        updatedDonor.put("address", etAddrEdit.getText().toString().trim());
+                        updatedDonor.put("phone", etPhoneEdit.getText().toString().trim());
+
+                        db.collection("donors").document(id)
+                                .update(updatedDonor)
+                                .addOnSuccessListener(aVoid -> {
+                                    refreshDonorList();
+                                    Toast.makeText(this, "Đã cập nhật", Toast.LENGTH_SHORT).show();
+                                })
+                                .addOnFailureListener(e -> Toast.makeText(this, "Lỗi: " + e.getMessage(), Toast.LENGTH_SHORT).show());
                     } catch (Exception e) {
                         Toast.makeText(this, "Lỗi cập nhật", Toast.LENGTH_SHORT).show();
                     }
